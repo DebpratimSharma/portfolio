@@ -114,9 +114,14 @@ export function MainButton({
         "bg-transparent",
         idleBorder,
         idleText,
-        `hover:${activeBg} hover:${activeText} hover:${activeBorder}`
+        !hoverBg && !hoverTextColor && !hoverBorderColor
+          ? "hover:bg-white hover:text-black hover:border-white"
+          : undefined
       );
-      textAnimateColor = cn(idleText, `group-hover:${activeText}`);
+      textAnimateColor = cn(
+        idleText,
+        !hoverTextColor ? "group-hover:text-black" : undefined
+      );
     }
   }
 

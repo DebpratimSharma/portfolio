@@ -226,8 +226,14 @@ export default function ChatPanel() {
       window.clearInterval(streamTimerRef.current);
       streamTimerRef.current = null;
     }
+    const hasPartialStream = Boolean(
+      latestAssistant?.wasStreamed && latestAssistant.content
+    );
     abort();
-    if (latestAssistant && displayedAnswer) {
+    if ((latestAssistant && displayedAnswer) || hasPartialStream) {
+      if (hasPartialStream && latestAssistant) {
+        setDisplayedAnswer(latestAssistant.content);
+      }
       setUiStatus("done");
     } else {
       setUiStatus("idle");

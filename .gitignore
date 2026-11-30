@@ -44,3 +44,7 @@ next-env.d.ts
 # md file
 PortfolioAgent.md
 chatbot.md
+
+.gravitas
+.pdf
+/docs

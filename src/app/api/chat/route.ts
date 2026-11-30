@@ -195,6 +195,9 @@ export async function POST(req: NextRequest) {
     // 5. Rate limiting (per-IP + global daily budget)
     const rateRes = await checkRateLimit(ip);
     if (!rateRes.allowed) {
+      if (rateRes.reason === "limiter_unavailable") {
+        return jsonResponse(FIXED_RESPONSES.error(), 503);
+      }
       return jsonResponse(FIXED_RESPONSES.rateLimited(), 429);
     }
 

@@ -22,7 +22,9 @@ export default function AboutGitHubActivity() {
   const [contributions, setContributions] = useState<ContributionDay[] | undefined>(
     undefined
   );
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [syncState, setSyncState] = useState<"loading" | "live" | "fallback">(
+    "loading"
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -33,10 +35,15 @@ export default function AboutGitHubActivity() {
         const json = await res.json();
         if (isMounted && json.success && Array.isArray(json.contributions)) {
           setContributions(json.contributions);
-          setIsLoaded(true);
+          setSyncState("live");
+        } else if (isMounted) {
+          setSyncState("fallback");
         }
       } catch (err) {
         console.warn("Using sample contributions due to API fetch fallback:", err);
+        if (isMounted) {
+          setSyncState("fallback");
+        }
       }
     }
 
@@ -67,21 +74,31 @@ export default function AboutGitHubActivity() {
 
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
-            <span
-              className={cn(
-                "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
-                isLoaded ? "bg-emerald-400" : "bg-zinc-500"
-              )}
-            />
+            {syncState !== "fallback" && (
+              <span
+                className={cn(
+                  "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+                  syncState === "live" ? "bg-emerald-400" : "bg-zinc-500"
+                )}
+              />
+            )}
             <span
               className={cn(
                 "relative inline-flex rounded-full h-2 w-2",
-                isLoaded ? "bg-emerald-500" : "bg-zinc-400"
+                syncState === "live"
+                  ? "bg-emerald-500"
+                  : syncState === "fallback"
+                    ? "bg-amber-500/80"
+                    : "bg-zinc-400"
               )}
             />
           </span>
           <span className="text-xs text-zinc-400 font-mono">
-            {isLoaded ? "Live GitHub Synced" : "Fetching live data..."}
+            {syncState === "live"
+              ? "Live GitHub Synced"
+              : syncState === "fallback"
+                ? "Sample Data (Offline)"
+                : "Fetching live data..."}
           </span>
         </div>
       </div>

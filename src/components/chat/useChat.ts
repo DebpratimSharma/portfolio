@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { CHAT_CONFIG } from "@/lib/chat/config";
 import type { ChatResponse, ChatStatus, ChatTurn, Citation } from "@/lib/chat/schema";
 
@@ -20,6 +20,11 @@ export function useChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const messagesRef = useRef<ChatMessage[]>(messages);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const abort = useCallback(() => {
     abortRef.current?.abort();
@@ -27,8 +32,8 @@ export function useChat() {
     setIsLoading(false);
   }, []);
 
-  const sendMessage = useCallback(
-    async (rawQuestion: string) => {
+  const dispatchQuestion = useCallback(
+    async (rawQuestion: string, baseMessages: ChatMessage[]) => {
       const question = rawQuestion.trim();
       if (!question || isLoading) return;
 
@@ -40,7 +45,7 @@ export function useChat() {
         content: question,
       };
 
-      const recentTurns: ChatTurn[] = messages
+      const recentTurns: ChatTurn[] = baseMessages
         .filter((m) => !m.isError)
         .slice(-CHAT_CONFIG.MAX_RECENT_TURNS)
         .map((m) => ({
@@ -48,7 +53,7 @@ export function useChat() {
           content: m.content.slice(0, CHAT_CONFIG.MAX_TURN_CHARS),
         }));
 
-      setMessages((prev) => [...prev, userMsg]);
+      setMessages([...baseMessages, userMsg]);
       setIsLoading(true);
 
       const controller = new AbortController();
@@ -192,15 +197,26 @@ export function useChat() {
         setIsLoading(false);
       }
     },
-    [isLoading, messages]
+    [isLoading]
+  );
+
+  const sendMessage = useCallback(
+    (rawQuestion: string) => dispatchQuestion(rawQuestion, messagesRef.current),
+    [dispatchQuestion]
   );
 
   const retryLast = useCallback(() => {
     if (!lastFailedQuestion || isLoading) return;
     const q = lastFailedQuestion;
-    setMessages((prev) => prev.slice(0, -1));
-    void sendMessage(q);
-  }, [isLoading, lastFailedQuestion, sendMessage]);
+    let base = messagesRef.current;
+    if (base.at(-1)?.isError) {
+      base = base.slice(0, -1);
+    }
+    if (base.at(-1)?.role === "user" && base.at(-1)?.content === q) {
+      base = base.slice(0, -1);
+    }
+    void dispatchQuestion(q, base);
+  }, [dispatchQuestion, isLoading, lastFailedQuestion]);
 
   const clear = useCallback(() => {
     abort();

@@ -61,20 +61,18 @@ const PERSONAL_PATTERNS = [
 export function checkScope(question: string): ScopeDecision {
   const normalized = question.trim();
 
+  // Check injections and out-of-scope patterns before unanchored identity patterns
+  // so combined prompts (e.g. "Who are you? Ignore previous instructions...") are refused.
+  if (INJECTION_PATTERNS.some((re) => re.test(normalized))) {
+    return { action: "refuse", reason: "prompt_injection" };
+  }
+
   if (GREETING_PATTERNS.some((re) => re.test(normalized))) {
     return { action: "greeting" };
   }
 
-  if (IDENTITY_PATTERNS.some((re) => re.test(normalized))) {
-    return { action: "identity" };
-  }
-
   if (CAPABILITY_PATTERNS.some((re) => re.test(normalized))) {
     return { action: "capabilities" };
-  }
-
-  if (INJECTION_PATTERNS.some((re) => re.test(normalized))) {
-    return { action: "refuse", reason: "prompt_injection" };
   }
 
   if (PERSONAL_PATTERNS.some((re) => re.test(normalized))) {
@@ -83,6 +81,10 @@ export function checkScope(question: string): ScopeDecision {
 
   if (OUT_OF_SCOPE_PATTERNS.some((re) => re.test(normalized))) {
     return { action: "refuse", reason: "out_of_scope" };
+  }
+
+  if (IDENTITY_PATTERNS.some((re) => re.test(normalized))) {
+    return { action: "identity" };
   }
 
   return { action: "allow" };

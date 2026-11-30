@@ -296,7 +296,7 @@ export async function* streamAnswer(
   }
 
   if (provider === "gemini") {
-    const res = await withApiKeyFallback(async (apiKey) => {
+    const res = await withApiKeyFallback(async (apiKey, keyMeta) => {
       const model = process.env.LLM_MODEL || "gemini-3.5-flash-lite";
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
         model
@@ -306,20 +306,46 @@ export async function* streamAnswer(
         ? { thinkingBudget: 0 }
         : { thinkingLevel: "minimal" };
 
-      const r = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: input.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: STREAM_SYSTEM_PROMPT }] },
-          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: CHAT_CONFIG.MAX_OUTPUT_TOKENS,
-            thinkingConfig,
-          },
-        }),
+      const attemptTimeout = AbortSignal.timeout(8_000);
+      const attemptSignal = input.signal
+        ? AbortSignal.any([input.signal, attemptTimeout])
+        : attemptTimeout;
+
+      let r: Response;
+      try {
+        r = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: attemptSignal,
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: STREAM_SYSTEM_PROMPT }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: CHAT_CONFIG.MAX_OUTPUT_TOKENS,
+              thinkingConfig,
+            },
+          }),
+        });
+      } catch (err) {
+        if (
+          !input.signal?.aborted &&
+          err instanceof Error &&
+          (err.name === "TimeoutError" || err.name === "AbortError")
+        ) {
+          throw new Error(`Gemini streaming timed out on model ${model} (status 504)`);
+        }
+        throw err;
+      }
+
+      logGeminiApiUsage({
+        api: "generate",
+        model,
+        keyIndex: keyMeta.keyIndex,
+        status: r.status,
+        headers: r.headers,
       });
+
       if (!r.ok) {
         throw new Error(`Gemini streaming failed with status ${r.status}`);
       }

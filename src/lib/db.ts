@@ -34,15 +34,6 @@ export type MetaDoc = {
   lastIngestAt: Date;
 };
 
-export type AnswerCacheDoc = {
-  _id: string;
-  key: string;
-  answer: string;
-  citationIds: string[];
-  ttl: Date;
-  cacheVersion: string;
-};
-
 const globalForMongo = globalThis as typeof globalThis & {
   __mongoClientPromise?: Promise<MongoClient>;
 };
@@ -79,13 +70,11 @@ export async function getCollections(): Promise<{
   passages: Collection<PassageDoc>;
   sources: Collection<SourceDoc>;
   meta: Collection<MetaDoc>;
-  answerCache: Collection<AnswerCacheDoc>;
 }> {
   const db = await getDb();
   return {
     passages: db.collection<PassageDoc>("passages"),
     sources: db.collection<SourceDoc>("sources"),
     meta: db.collection<MetaDoc>("meta"),
-    answerCache: db.collection<AnswerCacheDoc>("answer_cache"),
   };
 }

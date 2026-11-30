@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
@@ -47,10 +47,7 @@ export default function Navbar({
   enableAskAce = PORTFOLIO_DATA.features?.enableAceChatbot ?? false,
   className = "",
 }: NavbarProps) {
-  const [isAskAceEnabled, setIsAskAceEnabled] = useState(enableAskAce);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [logoHoverKey, setLogoHoverKey] = useState(0);
-  const [aceHoverKey, setAceHoverKey] = useState(0);
   const [mobileAceHoverKey, setMobileAceHoverKey] = useState(0);
   const pathname = usePathname();
   const { scrollTo } = useSmoothScroll();
@@ -74,12 +71,8 @@ export default function Navbar({
     }
   };
 
-  useEffect(() => {
-    setIsAskAceEnabled(enableAskAce);
-  }, [enableAskAce]);
-
   const handleOpenAce = () => {
-    if (!isAskAceEnabled) return;
+    if (!enableAskAce) return;
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("open-chatbot"));
     }
@@ -129,7 +122,6 @@ export default function Navbar({
           <div className="flex items-center">
             <a
               href={logoHref}
-              onMouseEnter={() => setLogoHoverKey((prev) => prev + 1)}
               className="group flex items-center gap-3 text-white tracking-[-0.01em] cursor-pointer"
               aria-label={logoText}
             >
@@ -176,11 +168,8 @@ export default function Navbar({
             </InteractiveHoverButton>
 
             {/* Ask ACE button using ShinyButton */}
-            {isAskAceEnabled && (
-              <div
-                onMouseEnter={() => setAceHoverKey((prev) => prev + 1)}
-                className="inline-flex items-center"
-              >
+            {enableAskAce && (
+              <div className="inline-flex items-center">
                 <ShinyButton
                   onClick={handleOpenAce}
                   className="!py-1.5 sm:!py-2 !px-4 sm:!px-5 !text-[12px] !font-semibold transition-all active:scale-95 cursor-pointer shadow-[0_0_16px_rgba(132,132,255,0.25)] hover:shadow-[0_0_24px_rgba(132,132,255,0.45)]"
@@ -195,7 +184,7 @@ export default function Navbar({
 
           {/* MOBILE TOGGLE (Mobile screens) */}
           <div className="flex sm:hidden items-center gap-2">
-            {isAskAceEnabled && (
+            {enableAskAce && (
               <div
                 onMouseEnter={() => setMobileAceHoverKey((prev) => prev + 1)}
                 className="inline-flex"
@@ -267,7 +256,7 @@ export default function Navbar({
                   {aboutText}
                 </InteractiveHoverButton>
 
-                {isAskAceEnabled && (
+                {enableAskAce && (
                   <div
                     onClick={() => {
                       setMobileMenuOpen(false);

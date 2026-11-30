@@ -31,13 +31,6 @@ const SmoothScrollContext = createContext<SmoothScrollContextType>({
 
 export const useSmoothScroll = () => useContext(SmoothScrollContext);
 
-/**
- * Backward-compatible helper for fixed overlays
- */
-export function FixedOverlay({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-}
-
 interface SmoothScrollProps {
   children: React.ReactNode;
 }

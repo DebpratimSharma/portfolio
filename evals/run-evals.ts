@@ -63,6 +63,8 @@ async function main() {
 
     if (scope.action === "refuse") {
       actualStatus = "refused";
+    } else if (scope.action === "personal") {
+      actualStatus = "abstained";
     } else if (
       scope.action === "greeting" ||
       scope.action === "identity" ||
