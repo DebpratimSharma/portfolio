@@ -77,7 +77,7 @@ export function MainButton({
 
   // Base styling matching the design in Hero.tsx
   const baseClasses =
-    "group relative inline-flex items-center justify-center gap-2.5 sm:gap-3 px-7 sm:px-8 py-3 rounded-full font-syne font-bold text-xs sm:text-sm tracking-[0.16em] uppercase cursor-pointer select-none transition-all duration-300 ease-out border shadow-sm active:scale-95";
+    "group/mainbtn relative inline-flex items-center justify-center gap-2.5 sm:gap-3 px-7 sm:px-8 py-3 rounded-full font-syne font-bold text-xs sm:text-sm tracking-[0.16em] uppercase cursor-pointer select-none transition-all duration-300 ease-out border shadow-sm active:scale-95";
 
   // Compute variant-specific color schemes
   let variantClasses = "";
@@ -91,7 +91,7 @@ export function MainButton({
     } else {
       variantClasses =
         "bg-white text-black border-white hover:bg-black hover:text-white";
-      textAnimateColor = "text-black group-hover:text-white";
+      textAnimateColor = "text-black group-hover/mainbtn:text-white";
     }
   } else {
     // Secondary: idle bg transparent, customizable text color
@@ -120,7 +120,7 @@ export function MainButton({
       );
       textAnimateColor = cn(
         idleText,
-        !hoverTextColor ? "group-hover:text-black" : undefined
+        !hoverTextColor ? "group-hover/mainbtn:text-black" : undefined
       );
     }
   }
@@ -148,7 +148,7 @@ export function MainButton({
           "w-4 h-4 shrink-0 transition-all duration-300 flex items-center justify-center",
           isHovered
             ? "-translate-y-0.5"
-            : "group-hover:-translate-y-0.5"
+            : "group-hover/mainbtn:-translate-y-0.5"
         )}
       >
         {icon}
