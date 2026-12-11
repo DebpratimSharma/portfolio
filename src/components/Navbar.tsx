@@ -9,6 +9,7 @@ import { TextAnimate } from "@/components/ui/text-animate";
 import { AnimatedNavLink } from "@/components/ui/animated-nav-link";
 import { ShinyButton } from "@/components/ui/shiny-button";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import GradualBlur from "@/components/ui/GradualBlur";
 import { useSmoothScroll } from "@/components/SmoothScroll";
 import { PORTFOLIO_DATA } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
@@ -81,37 +82,21 @@ export default function Navbar({
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-40 w-full pt-[env(safe-area-inset-top)] pb-5 select-none bg-gradient-to-b from-black/30 to-transparent transition-all duration-300 font-syne font-semibold",
+        "fixed top-0 left-0 right-0 z-40 w-full pt-[env(safe-area-inset-top)] pb-15 select-none bg-gradient-to-b from-black/30 to-transparent transition-all duration-300 font-syne font-semibold",
         className
       )}
     >
-      {/* Gradual progressive blur (high blur at top -> zero blur at bottom) & gradient tint */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none -z-10 overflow-hidden"
-      >
-        {/* Primary progressive blur layer */}
-        <div
-          className="absolute inset-0 backdrop-blur-xl"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0, 0, 0, 1) 1%, rgba(0, 0, 0, 0.5) 70%, rgba(0, 0, 0, 0) 100%)",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0, 0, 0, 1) 1%, rgba(0, 0, 0, 0.5) 70%, rgba(0, 0, 0, 0) 100%)",
-          }}
-        />
-
-        {/* Secondary feathered top blur for silk-smooth falloff */}
-        <div
-          className="absolute inset-0 backdrop-blur-2xl"
-          style={{
-            WebkitMaskImage:
-              "linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%)",
-            maskImage:
-              "linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%)",
-          }}
-        />
-      </div>
+      <GradualBlur
+        position="top"
+        target="parent"
+        height="100%"
+        strength={2}
+        layers={8}
+        curve="bezier"
+        exponential
+        tint="rgba(0, 0, 0, 0.1)"
+        zIndex={-1}
+      />
 
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
         <nav

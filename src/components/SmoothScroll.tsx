@@ -46,22 +46,25 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     ).matches;
     if (prefersReducedMotion) return;
 
-    // Disable Lenis on touch devices to enable native 120Hz iOS compositor momentum scrolling
-    const isTouch =
-      window.matchMedia("(pointer: coarse)").matches ||
-      "ontouchstart" in window ||
-      navigator.maxTouchPoints > 0;
-    if (isTouch) return;
+    // Disable Lenis only on touch-primary devices without a fine pointer (mouse/trackpad)
+    // so hybrid touchscreen laptops still get smooth wheel scrolling
+    const isTouchOnly =
+      window.matchMedia("(pointer: coarse)").matches &&
+      !window.matchMedia("(any-pointer: fine)").matches;
+    if (isTouchOnly) return;
 
-    // Initialize Lenis with silky smooth physics for desktop pointer devices
+    // Firefox's APZ compositor already smooths wheel/trackpad off-main-thread;
+    // hijacking wheel with main-thread window.scrollTo causes frame jitter in Firefox.
+    const isFirefox = navigator.userAgent.toLowerCase().includes("firefox");
+
+    // Initialize Lenis with frame-rate-independent lerp damping (avoids curve-reset stutter on discrete wheel events)
     const lenis = new Lenis({
       autoRaf: false,
-      duration: 1.4, // Silky cinematic smooth scroll duration
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential decay curve
+      lerp: 0.085,
       orientation: "vertical",
       gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 0.9, // Balanced scroll velocity to eliminate jitter
+      smoothWheel: !isFirefox,
+      wheelMultiplier: 0.9,
       touchMultiplier: 1.5,
     });
 
